@@ -23,6 +23,10 @@
       };
       file.".config/powershell/profile.ps1".source = ./.resources/profile.ps1;
       file.".config/fish/config.fish".source = ./.resources/profile.fish;
+      # The shell profiles point TEMP and TMP here
+      activation.createTempFolder = lib.hm.dag.entryAfter ["writeBoundary"] ''
+        $DRY_RUN_CMD mkdir --parents ${lib.escapeShellArg "${homeDirectory}/temp"}
+      '';
     };
     editorconfig = {
       enable = true;
