@@ -14,7 +14,7 @@
     performance.unhinged = true;
     performance.cpuVendor = "amd";
     hive.amdgpu-core-clock-offset = {
-      enable = true;
+      enable = false;
       offsetMHz = -200;
     };
     hive.amdgpu-undervolt = {
