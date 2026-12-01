@@ -1,10 +1,13 @@
 {
   description = "Jaid’s NixOS setup";
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs?ref=nixos-26.05";
-    nixpkgs-unstable.url = "github:NixOS/nixpkgs?ref=nixos-unstable";
+    nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.xz";
+    nixpkgs-unstable.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz";
     nixpkgs-latest.url = "github:NixOS/nixpkgs?ref=master";
-    home-manager.url = "github:nix-community/home-manager?ref=release-26.05";
+    home-manager = {
+      url = "github:nix-community/home-manager?ref=release-26.11";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     vscode-server.url = "github:nix-community/nixos-vscode-server";
   };
   outputs = inputs: let
