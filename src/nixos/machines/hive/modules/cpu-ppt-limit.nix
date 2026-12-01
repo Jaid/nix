@@ -8,6 +8,7 @@
   ryzenSmuModule = config.boot.kernelPackages.callPackage ({
     fetchFromGitHub,
     kernel,
+    kernelModuleMakeFlags,
     lib,
     stdenv,
   }:
@@ -24,12 +25,12 @@
       hardeningDisable = ["pic" "format"];
       dontConfigure = true;
       enableParallelBuilding = true;
-      makeFlags = [
+      makeFlags = kernelModuleMakeFlags ++ [
         "TARGET=${kernel.modDirVersion}"
         "KERNEL_BUILD=${kernel.dev}/lib/modules/${kernel.modDirVersion}/build"
       ];
       postPatch = ''
-        substituteInPlace smu.c --replace-fail '#include <asm/io.h>' '#include <asm/cpuid/api.h>\n#include <asm/io.h>'
+        substituteInPlace smu.c --replace-fail '#include <asm/io.h>' $'#include <asm/cpuid/api.h>\n#include <asm/io.h>'
         substituteInPlace drv.c --replace-fail '    g_driver.device = dev;' '    if (g_driver.device) {
             dev_info(&dev->dev, "Skipping additional matching PCI root device");
             return -ENODEV;
@@ -37,11 +38,14 @@
 
         g_driver.device = dev;'
       '';
-      installPhase = ''
-        runHook preInstall
-        install -Dm644 ryzen_smu.ko "$out/lib/modules/${kernel.modDirVersion}/updates/ryzen_smu.ko"
-        runHook postInstall
-      '';
+      # Use Kbuild to sign the module and install its matching certificate.
+      installFlags = [
+        "-C" "${kernel.dev}/lib/modules/${kernel.modDirVersion}/build"
+        "M=$(PWD)"
+        "INSTALL_MOD_PATH=${placeholder "out"}"
+        "INSTALL_MOD_DIR=updates"
+      ];
+      installTargets = ["modules_install"];
       meta = {
         homepage = "https://github.com/amkillam/ryzen_smu";
         description = "Ryzen SMU kernel driver with single-device probing";

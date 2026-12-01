@@ -3,7 +3,7 @@
 	# The B760MZ-E PRO exposes an ITE IT8625E Super I/O controller. Linux’s
 	# in-tree it87 driver still doesn’t support it, so use Frank Crawford’s
 	# fork and install it into updates/ so it overrides the stock driver.
-	it87Module = config.boot.kernelPackages.callPackage ({fetchFromGitHub, kernel, lib, stdenv}:
+	it87Module = config.boot.kernelPackages.callPackage ({fetchFromGitHub, kernel, kernelModuleMakeFlags, lib, stdenv}:
 		stdenv.mkDerivation rec {
 			pname = "it87";
 			version = "2026-04-16-20f2f2f";
@@ -17,16 +17,19 @@
 			hardeningDisable = ["pic" "format"];
 			dontConfigure = true;
 			enableParallelBuilding = true;
-			makeFlags = [
+			makeFlags = kernelModuleMakeFlags ++ [
 				"TARGET=${kernel.modDirVersion}"
 				"KERNEL_BUILD=${kernel.dev}/lib/modules/${kernel.modDirVersion}/build"
 				"DRIVER_VERSION=${version}"
 			];
-			installPhase = ''
-				runHook preInstall
-				install -Dm644 it87.ko "$out/lib/modules/${kernel.modDirVersion}/updates/it87.ko"
-				runHook postInstall
-			'';
+			# The driver's own install target just copies the module without its certificate.
+			installFlags = [
+				"-C" "${kernel.dev}/lib/modules/${kernel.modDirVersion}/build"
+				"M=$(PWD)"
+				"INSTALL_MOD_PATH=${placeholder "out"}"
+				"INSTALL_MOD_DIR=updates"
+			];
+			installTargets = ["modules_install"];
 			meta = {
 				homepage = "https://github.com/frankcrawford/it87";
 				description = "Out-of-tree ITE Super I/O hardware monitoring and fan control driver";
