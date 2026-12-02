@@ -10,6 +10,7 @@
     host = "10.0.0.22";
     port = 1514;
   };
+  environment.variables.NODE_EXTRA_CA_CERTS = "/etc/ssl/certs/ca-certificates.crt";
   environment.systemPackages = [
     pkgsUnstable.nvtopPackages.amd
     pkgsUnstable.rocmPackages.rocm-smi
