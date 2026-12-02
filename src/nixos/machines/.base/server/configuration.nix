@@ -4,6 +4,7 @@
     ../../../software/docker.nix
     ../../../software/vscode-server.nix
   ];
+  environment.variables.NODE_EXTRA_CA_CERTS = "/etc/ssl/certs/ca-certificates.crt";
   environment.systemPackages = [
     pkgs.nixd
     pkgs.alejandra
