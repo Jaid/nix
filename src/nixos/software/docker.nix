@@ -70,7 +70,10 @@ in {
   # Upstream exposes `virtualisation.docker.logDriver` as a leaf string option,
   # so we replace that module and re-import a wrapped copy with a richer type.
   disabledModules = ["virtualisation/docker.nix"];
-  imports = [wrappedUpstreamDockerModule];
+  imports = [
+    wrappedUpstreamDockerModule
+    ../modules/docker-partition.nix
+  ];
   config = {
     environment.systemPackages = [
       pkgsLatest.docker
@@ -84,7 +87,8 @@ in {
           features.buildkit = true;
           builder = {
             gc = {
-              defaultKeepStorage = "4GB";
+              # Without any limits, BuildKit derives them from the disk holding the data root (reserves 10%, caps at 80%, keeps 20% free). That only suits a dedicated Docker partition, not a shared root filesystem.
+              defaultKeepStorage = lib.mkIf (!config.jaidCustomModules.dockerPartition.enable) "4GB";
               enabled = true;
             };
           };

@@ -9,6 +9,10 @@
     lan-dns.enable = true;
     performance.unhinged = true;
     performance.cpuVendor = "amd";
+    dockerPartition = {
+      enable = true;
+      target = "/mnt/docker";
+    };
   };
   fileSystems."/" = {
     fsType = "ext4";
@@ -19,33 +23,10 @@
     device = "/dev/disk/by-label/boot";
     options = ["fmask=0077" "dmask=0077"];
   };
-  fileSystems."/mnt/data" = {
-    fsType = "btrfs";
-    device = "/dev/disk/by-label/data";
-    options = ["defaults" "nofail" "x-mount.mkdir" "ssd" "relatime" "space_cache=v2" "discard=async" "nodatacow"];
-  };
   fileSystems."/mnt/storage" = {
     fsType = "nfs";
     device = "10.0.0.22:/mnt/storage";
-    options = ["defaults" "nofail" "x-mount.mkdir" "x-systemd.automount" "x-systemd.idle-timeout=3600" "rw" "fsc"];
-  };
-  services.cachefilesd = {
-    enable = true;
-    cacheDir = "/mnt/data/fsc";
-    extraConfig = ''
-      tag hive-storage
-      brun 12%
-      bcull 8%
-      bstop 4%
-      frun 12%
-      fcull 8%
-      fstop 4%
-      culltable 15
-    '';
-  };
-  systemd.services.cachefilesd = {
-    requires = ["mnt-data.mount"];
-    after = ["mnt-data.mount"];
+    options = ["defaults" "nofail" "x-mount.mkdir" "x-systemd.automount" "x-systemd.idle-timeout=3600" "rw"];
   };
   swapDevices = [
     {
