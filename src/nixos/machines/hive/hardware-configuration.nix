@@ -1,9 +1,5 @@
 {...}: {
   imports = [
-    ./modules/amdgpu-core-clock-offset.nix
-    ./modules/amdgpu-undervolt.nix
-    ./modules/amdgpu-vram-max-clock.nix
-    ./modules/cpu-ppt-limit.nix
     ./modules/disabled-peripherals.nix
   ];
   boot.initrd.availableKernelModules = ["nvme" "xhci_pci" "ahci" "usbhid"];
@@ -13,22 +9,6 @@
     lan-dns.enable = true;
     performance.unhinged = true;
     performance.cpuVendor = "amd";
-    hive.amdgpu-core-clock-offset = {
-      enable = false;
-      offsetMHz = -200;
-    };
-    hive.amdgpu-undervolt = {
-      enable = true;
-      vddgfxOffset = -75;
-    };
-    hive.amdgpu-vram-max-clock = {
-      enable = true;
-      maxClockMHz = 1350;
-    };
-    hive.cpu-ppt-limit = {
-      enable = true;
-      pptWatts = 140;
-    };
   };
   fileSystems."/" = {
     fsType = "ext4";
