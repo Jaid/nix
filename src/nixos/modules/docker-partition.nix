@@ -20,7 +20,7 @@ in {
     fileSystems.${cfg.target} = {
       fsType = "btrfs";
       inherit (cfg) device;
-      options = ["defaults" "nofail" "x-mount.mkdir" "ssd" "noatime" "space_cache=v2" "discard=async" "compress=zstd:3"];
+      options = ["defaults" "nofail" "x-mount.mkdir" "ssd" "noatime" "space_cache=v2" "discard=async" "compress=zstd:1"];
     };
     # Docker’s embedded containerd keeps its image store under the data root, so images, snapshots, build cache and volumes all move along.
     virtualisation.docker.daemon.settings.data-root = cfg.target;
