@@ -1,6 +1,7 @@
 {...}: {
   imports = [
     ./modules/disabled-peripherals.nix
+    ./modules/root-storage.nix
   ];
   boot.initrd.availableKernelModules = ["nvme" "xhci_pci" "ahci" "usbhid"];
   boot.kernelModules = ["kvm-amd"];
