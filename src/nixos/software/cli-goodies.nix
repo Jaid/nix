@@ -28,6 +28,7 @@ in {
     pkgs.gh
     pkgs.inotify-tools
     pkgs.jaq
+    pkgs.nodejs_latest
     pkgs.rclone
     pkgs.sd
     pkgs.tmux
@@ -35,7 +36,6 @@ in {
     pkgsLatest.btop
     bun
     pkgsLatest.fastfetch
-    pkgsLatest.nodejs_latest
     pkgsLatest.uv
   ];
 }
