@@ -38,6 +38,7 @@ in {
     ./modules/it8625e.nix
     ./modules/fans.nix
     ./modules/hdd-spindown.nix
+    ./modules/prochot-metric.nix
   ];
   boot.initrd.availableKernelModules = ["nvme" "xhci_pci" "usbhid"];
   boot.kernelModules = ["kvm-intel"];
@@ -59,6 +60,7 @@ in {
       idleSeconds = 1800;
     };
     it8625e.enable = true;
+    prochotMetric.enable = true;
   };
   jaidCustomModules.lan-dns.enable = true;
   fileSystems."/" = {
